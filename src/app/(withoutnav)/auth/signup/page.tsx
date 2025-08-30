@@ -14,12 +14,19 @@ import { Label } from "@/components/ui/label";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 
-interface AuthProps {
-  name: string;
-  email: string;
-  password: string;
-}
+const signUpSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(50, "Name must be less than 50 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters").regex(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
+    "Password must contain at least one uppercase letter, one lowercase letter, and one number"
+  ),
+});
+
+type SignUpFormData = z.infer<typeof signUpSchema>;
 
 export default function SignUp() {
   const router = useRouter();
@@ -27,9 +34,12 @@ export default function SignUp() {
   const {
     register,
     handleSubmit,
-  } = useForm<AuthProps>()
+    formState: { errors },
+  } = useForm<SignUpFormData>({
+    resolver: zodResolver(signUpSchema),
+  })
 
-  const onSubmit = async (data: AuthProps) => {
+  const onSubmit = async (data: SignUpFormData) => {
   
 
     try {
@@ -47,7 +57,7 @@ export default function SignUp() {
         throw new Error(user.error || "Registration failed");
       }
 
-      // Registration successful, now sign in the user
+  
       const signInResult = await signIn("credentials", {
         email: data.email,
         password: data.password,
@@ -86,9 +96,11 @@ export default function SignUp() {
                   name="name"
                   type="text"
                   placeholder="John Doe"
-                  required
-                 
+                  className={errors.name ? "border-red-500" : ""}
                 />
+                {errors.name && (
+                  <p className="text-sm text-red-500">{errors.name.message}</p>
+                )}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
@@ -98,8 +110,11 @@ export default function SignUp() {
                   name="email"
                   type="email"
                   placeholder="mail@example.com"
-                  required
+                  className={errors.email ? "border-red-500" : ""}
                 />
+                {errors.email && (
+                  <p className="text-sm text-red-500">{errors.email.message}</p>
+                )}
               </div>
               <div className="grid gap-2">
                 <div className="flex items-center">
@@ -111,8 +126,11 @@ export default function SignUp() {
                   name="password"
                   type="password"
                   placeholder="********"
-                  required
+                  className={errors.password ? "border-red-500" : ""}
                 />
+                {errors.password && (
+                  <p className="text-sm text-red-500">{errors.password.message}</p>
+                )}
               </div>
             </div>
             <Button type="submit" className="w-full mt-4">Register</Button>
