@@ -14,7 +14,7 @@ import EpisodeItem from "./episode-item";
 
 export function Sidebar() {
   const { card } = useCardStore();
-  const totalItems = card.length;
+  const totalItems = card.reduce((sum, item) => sum + item.quantity, 0);
   console.log(card);
 
   return (

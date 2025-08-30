@@ -7,9 +7,13 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useCardStore } from "@/features/store/card-store";
 
-export default function EpisodeItem({ data }: { data: Episode }) {
+interface CartItem extends Episode {
+    quantity: number;
+}
 
-    const { removeItem } = useCardStore();
+export default function EpisodeItem({ data }: { data: CartItem }) {
+
+    const { removeItem, incrementQuantity, decrementQuantity } = useCardStore();
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
       month: "short",
@@ -19,7 +23,7 @@ export default function EpisodeItem({ data }: { data: Episode }) {
   };
 
   const formatEpisode = (episodeCode: string) => {
-    // Converts "S01E01" to "Season 1, Episode 1"
+    
     const match = episodeCode.match(/S(\d+)E(\d+)/);
     if (match) {
       const season = parseInt(match[1], 10);
@@ -52,7 +56,16 @@ export default function EpisodeItem({ data }: { data: Episode }) {
           </Link>
         </div>
       </CardContent>
-      <CardFooter className="absolute bottom-12 right-0">
+      <CardFooter className="absolute bottom-12 right-0 flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          <Button onClick={() => decrementQuantity(data.id)} size="icon" className="h-6 w-6 text-xs border border-white/20 hover:bg-white/10">
+            -
+          </Button>
+          <span className="text-white text-sm px-2">{data.quantity}</span>
+          <Button onClick={() => incrementQuantity(data.id)} size="icon" className="h-6 w-6 text-xs border border-white/20 hover:bg-white/10">
+            +
+          </Button>
+        </div>
         <Button onClick={() => removeItem(data.id)} size="icon" className="border border-red-600 transition-all duration-300 cursor-pointer hover:bg-red-200">
             <Trash className="text-red-600"/>
         </Button>
